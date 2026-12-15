@@ -1,0 +1,31 @@
+title: Failed SSH Password Authentication
+name: ssh_failed_login
+status: test
+description: Detects failed SSH password authentication attempts.
+logsource:
+    product: linux
+    service: sshd
+detection:
+    keywords:
+        - 'Failed password'
+    condition: keywords
+level: low
+---
+title: Multiple Failed SSH Logins From One Source
+status: test
+description: Detects repeated SSH login failures from a single source IP.
+correlation:
+    type: event_count
+    rules:
+        - ssh_failed_login
+    group-by:
+        - src_ip
+    timespan: 5m
+    condition:
+        gte: 6
+tags:
+    - attack.credential-access
+    - attack.t1110
+falsepositives:
+    - Legitimate users repeatedly entering incorrect passwords
+level: high
